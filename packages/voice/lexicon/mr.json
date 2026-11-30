@@ -1,0 +1,19 @@
+{
+  "_comment": "Generated; requires native-speaker review before production.",
+  "language": "mr",
+  "intents": {
+    "YES": ["हो", "होय", "ठीक आहे", "बरोबर", "ho", "hoy", "theek aahe", "thik aahe", "barobar"],
+    "NO": ["नको", "नाही", "naahi", "nahi", "nako"],
+    "NEGATION": ["नको", "नाही", "नका", "nako", "naahi", "naka"],
+    "APPROVE": ["पाठवा", "पाठवून द्या", "मंजूर", "मंजूर आहे", "pathva", "pathvaa", "pathvun dya", "manjur", "manjoor aahe"],
+    "REJECT": ["थांबा", "थांबवा", "पाठवू नका", "रद्द करा", "नको पाठवू", "thamba", "thambva", "thambava", "pathvu naka", "radd kara", "nako pathvu"],
+    "TALK": ["बोलू द्या", "बोलणं करून द्या", "बोलायचं आहे", "bolu dya", "bolun dya", "boloo dya", "bolna karun dya", "bolaycha aahe"],
+    "STOP_ALL": ["बंद करा", "सगळं बंद करा", "सगळे पेमेंट बंद करा", "band kara", "sagla band kara", "sagle band kara"],
+    "REPEAT": ["पुन्हा", "परत सांगा", "पुन्हा सांगा", "punha", "parat sanga", "punha sanga"]
+  },
+  "scamSignals": {
+    "INVESTMENT": ["ट्रेडिंग", "स्टॉक", "शेअर", "आयपीओ", "ग्रुप", "व्हॉट्सॲप", "टेलिग्राम", "टिप्स", "नफा", "परतावा", "हमी", "दुप्पट", "क्रिप्टो", "गुंतवणूक", "ॲप", "nafa", "partava", "duppat", "guntavnuk"],
+    "IMPERSONATION": ["पोलीस", "सीबीआय", "अटक", "कस्टम्स", "पार्सल", "केवायसी", "रिफंड", "कोर्ट", "न्यायालय", "atak", "nyayalay"]
+  },
+  "markers": ["आहे", "आहेत", "मध्ये", "मिळतात", "आणि", "मला", "करा", "कशासाठी", "aahe", "aahet", "madhye", "madhe", "miltat", "aani", "mala", "kara"]
+}

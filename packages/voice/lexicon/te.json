@@ -1,0 +1,19 @@
+{
+  "_comment": "Generated; requires native-speaker review before production.",
+  "language": "te",
+  "intents": {
+    "YES": ["అవును", "సరే", "అవునండి", "సరేనండి", "avunu", "avunandi", "sare", "sarenandi"],
+    "NO": ["లేదు", "కాదు", "వద్దు", "ledu", "kaadu", "vaddu"],
+    "NEGATION": ["లేదు", "కాదు", "వద్దు", "ledu", "kaadu", "vaddu", "vaddandi"],
+    "APPROVE": ["పంపండి", "పంపు", "పంపించండి", "ఆమోదిస్తున్నాను", "pampandi", "pampu", "pampinchandi", "aamodistunnanu"],
+    "REJECT": ["వద్దు", "పంపకండి", "ఆపు", "రద్దు చేయండి", "vaddu", "vaddandi", "pampakandi", "aapu", "raddu cheyandi"],
+    "TALK": ["మాట్లాడాలి", "మాట్లాడనివ్వండి", "మాట్లాడించండి", "matladali", "maatladaali", "matladanivvandi", "matladinchandi"],
+    "STOP_ALL": ["ఆపండి", "అన్నీ ఆపండి", "అన్ని చెల్లింపులు ఆపండి", "aapandi", "anni aapandi", "annee aapandi"],
+    "REPEAT": ["మళ్ళీ చెప్పండి", "మళ్ళీ", "malli cheppandi", "malli"]
+  },
+  "scamSignals": {
+    "INVESTMENT": ["ట్రేడింగ్", "స్టాక్", "షేర్", "ఐపీఓ", "గ్రూప్", "వాట్సాప్", "టెలిగ్రామ్", "టిప్స్", "లాభం", "రిటర్న్స్", "గ్యారంటీ", "రెట్టింపు", "క్రిప్టో", "పెట్టుబడి", "యాప్", "laabham", "labham", "rettimpu", "pettubadi"],
+    "IMPERSONATION": ["పోలీస్", "సీబీఐ", "అరెస్ట్", "కస్టమ్స్", "పార్సెల్", "కేవైసీ", "రీఫండ్", "కోర్ట్", "కోర్టు"]
+  },
+  "markers": ["లో", "వస్తున్నాయి", "ఉంది", "అండి", "చేశాను", "lo", "vastunnayi", "vastunnai", "undi", "andi", "chesanu", "naaku"]
+}

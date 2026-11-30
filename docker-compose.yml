@@ -1,0 +1,62 @@
+# One command: `docker compose up` → Postgres + API + web app on http://localhost:5173.
+# Local demo only (NODE_ENV=development enables the demo controls). See README for production notes.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: saavdhan-postgres
+    environment:
+      POSTGRES_USER: saavdhan
+      POSTGRES_PASSWORD: saavdhan
+      POSTGRES_DB: saavdhan
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - saavdhan-pg:/var/lib/postgresql/data
+      - ./infra/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saavdhan -d saavdhan"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    container_name: saavdhan-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_URL: postgresql://saavdhan:saavdhan@postgres:5432/saavdhan?schema=public
+      # Optional overrides from your shell or a .env file next to this compose file:
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OFFICER_PASSPHRASE: ${OFFICER_PASSPHRASE:-saavdhan-demo-2026}
+      DEV_API_KEY: ${DEV_API_KEY:-sk_dev_sahyadri_local_only}
+      WEB_ORIGIN: http://localhost:5173
+      LOG_LEVEL: info
+    volumes:
+      - saavdhan-data:/data
+    ports:
+      - "3000:3000"
+
+  web:
+    build:
+      context: .
+      target: web
+    container_name: saavdhan-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_TARGET: http://api:3000
+    ports:
+      - "5173:5173"
+
+volumes:
+  saavdhan-pg:
+  saavdhan-data:

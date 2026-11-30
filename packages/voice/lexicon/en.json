@@ -1,0 +1,19 @@
+{
+  "_comment": "Generated; requires native-speaker review before production.",
+  "language": "en",
+  "intents": {
+    "YES": ["yes", "yeah", "yep", "ok", "okay", "sure", "correct", "right", "yes please"],
+    "NO": ["no", "nope", "not now", "no thanks"],
+    "NEGATION": ["no", "not", "don't", "do not", "never"],
+    "APPROVE": ["approve", "approved", "send it", "go ahead", "allow", "allow it"],
+    "REJECT": ["reject", "cancel", "stop", "stop it", "decline", "block", "don't send", "do not send", "stop the payment"],
+    "TALK": ["talk", "talk to", "let me talk", "speak to", "connect", "connect me"],
+    "STOP_ALL": ["stop all payments", "stop all", "stop everything", "block all payments", "stop all online payments"],
+    "REPEAT": ["repeat", "again", "say again", "one more time", "say that again"]
+  },
+  "scamSignals": {
+    "INVESTMENT": ["trading", "stock", "stocks", "share", "shares", "ipo", "group", "whatsapp", "telegram", "tips", "profit", "profits", "returns", "guaranteed", "double", "crypto", "bitcoin", "investment", "invest", "app"],
+    "IMPERSONATION": ["police", "cbi", "arrest", "digital arrest", "customs", "parcel", "kyc", "refund", "court"]
+  },
+  "markers": ["the", "is", "my", "for", "please", "what", "this", "money", "i"]
+}

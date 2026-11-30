@@ -1,0 +1,441 @@
+// Saavdhan data model.
+// Money: BigInt paise. Times: timestamptz, always UTC. Phone numbers: AES-256-GCM ciphertext.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Language {
+  hi
+  ta
+  te
+  mr
+  en
+}
+
+enum EnrolmentStatus {
+  NOT_ENROLLED
+  PENDING
+  ENROLLED
+  DECLINED
+}
+
+enum TrustedPersonStatus {
+  PENDING_CONSENT
+  ACTIVE
+  REVOKED
+}
+
+enum TrustedPersonChangeStatus {
+  PENDING
+  APPLIED
+  CANCELLED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  BLOCKED
+}
+
+enum TransactionStatus {
+  COMPLETED
+  HELD
+  APPROVED
+  DECLINED
+  EXPIRED
+  BLOCKED
+}
+
+enum DecidedBy {
+  SYSTEM
+  TRUSTED_PERSON
+  TIMEOUT
+}
+
+enum DecisionMethod {
+  VOICE
+  KEYPAD
+  API
+}
+
+enum PersonType {
+  SENIOR
+  TRUSTED_PERSON
+}
+
+enum CallFlow {
+  ENROL
+  WARNING
+  DECISION
+  STOP_RECOVER
+  STOP_LINE
+  TP_REACTIVATE
+}
+
+enum CallStatus {
+  QUEUED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AlertType {
+  WARNING_NOTE
+  DECISION_RESULT
+  STOP_SWITCH
+  TRUSTED_PERSON_CHANGE
+  PAYMENT_BLOCKED
+  RECOVERY_LIST
+}
+
+enum Speaker {
+  SYSTEM
+  PERSON
+}
+
+enum SpeechQuality {
+  OK
+  LOW
+  NOISE
+}
+
+enum ConsentSubjectType {
+  CUSTOMER
+  TRUSTED_PERSON
+}
+
+enum ApprovalPurpose {
+  STOP_SWITCH_OFF
+}
+
+enum ApprovalDecision {
+  APPROVE
+  REJECT
+}
+
+enum WebhookStatus {
+  PENDING
+  DELIVERED
+  FAILED
+  SKIPPED
+}
+
+enum IdempotencyState {
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Bank {
+  id            String   @id @default(cuid())
+  name          String
+  apiKeyHash    String   @unique
+  webhookUrl    String?
+  /// AES-256-GCM ciphertext of the HMAC secret.
+  webhookSecret String?
+  /// Caller ID shown on every Saavdhan call (official number).
+  callerId      String   @default("Bank (Official)")
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  officers          Officer[]
+
+  settings          BankSettings?
+  customers         Customer[]
+  transactions      Transaction[]
+  auditLogs         AuditLog[]
+  webhookDeliveries WebhookDelivery[]
+  idempotency       IdempotencyRecord[]
+}
+
+model BankSettings {
+  id                      String     @id @default(cuid())
+  bankId                  String     @unique
+  bank                    Bank       @relation(fields: [bankId], references: [id])
+  tpThresholdPaise        BigInt     @default(5000000)
+  newPayeeWindowDays      Int        @default(7)
+  warnNewPayeeCount       Int        @default(2)
+  cumulativeWindowDays    Int        @default(30)
+  cumulativeLimitPaise    BigInt     @default(10000000)
+  newPayeeDefinitionDays  Int        @default(30)
+  tpResponseSeconds       Int        @default(60)
+  eligibleMinAge          Int        @default(60)
+  tpChangeCoolingHours    Int        @default(24)
+  approvalValidityMinutes Int        @default(15)
+  enabledLanguages        Language[] @default([hi, ta, te, mr, en])
+  /// Per-bank overrides of VoiceSettings (validated ranges, see packages/shared voiceSettingsSchema).
+  voiceOverrides          Json       @default("{}")
+  updatedAt               DateTime   @updatedAt @db.Timestamptz(3)
+}
+
+model Customer {
+  id                String          @id @default(cuid())
+  bankId            String
+  bank              Bank            @relation(fields: [bankId], references: [id])
+  externalRef       String
+  name              String
+  dateOfBirth       DateTime        @db.Date
+  phoneEncrypted    String
+  preferredLanguage Language
+  enrolmentStatus   EnrolmentStatus @default(NOT_ENROLLED)
+  stopSwitchOn      Boolean         @default(false)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+
+  trustedPersons TrustedPerson[]
+  tpChanges      TrustedPersonChange[]
+  contacts       Contact[]
+  payees         Payee[]
+  transactions   Transaction[]
+  calls          Call[]
+  alerts         Alert[]
+  approvals      TrustedPersonApproval[]
+
+  @@unique([bankId, externalRef])
+}
+
+model TrustedPerson {
+  id                String              @id @default(cuid())
+  customerId        String
+  customer          Customer            @relation(fields: [customerId], references: [id])
+  contactId         String?
+  name              String
+  relation          String
+  phoneEncrypted    String
+  preferredLanguage Language
+  status            TrustedPersonStatus @default(PENDING_CONSENT)
+  activeFrom        DateTime?           @db.Timestamptz(3)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+
+  alerts    Alert[]
+  approvals TrustedPersonApproval[]
+
+  // A partial unique index (one ACTIVE per customer) is added in the migration SQL.
+  @@index([customerId, status])
+}
+
+model TrustedPersonChange {
+  id          String                    @id @default(cuid())
+  customerId  String
+  customer    Customer                  @relation(fields: [customerId], references: [id])
+  oldTpId     String
+  newTpId     String
+  requestedAt DateTime                  @db.Timestamptz(3)
+  effectiveAt DateTime                  @db.Timestamptz(3)
+  status      TrustedPersonChangeStatus @default(PENDING)
+  appliedAt   DateTime?                 @db.Timestamptz(3)
+
+  // A partial unique index (one PENDING per customer) is added in the migration SQL.
+  @@index([status, effectiveAt])
+}
+
+model Contact {
+  id             String   @id @default(cuid())
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+  name           String
+  relation       String
+  phoneEncrypted String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Payee {
+  id          String    @id @default(cuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  name        String
+  accountRef  String
+  firstPaidAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  transactions Transaction[]
+
+  @@unique([customerId, accountRef])
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  bankId          String
+  bank            Bank              @relation(fields: [bankId], references: [id])
+  customerId      String
+  customer        Customer          @relation(fields: [customerId], references: [id])
+  payeeId         String
+  payee           Payee             @relation(fields: [payeeId], references: [id])
+  amountPaise     BigInt
+  idempotencyKey  String
+  createdAt       DateTime          @db.Timestamptz(3)
+  riskLevel       RiskLevel
+  status          TransactionStatus
+  decidedBy       DecidedBy?
+  decidedAt       DateTime?         @db.Timestamptz(3)
+  decisionMethod  DecisionMethod?
+  decidedByRef    String?
+  trustedPersonId String?
+  holdExpiresAt   DateTime?         @db.Timestamptz(3)
+  holdPausedAt    DateTime?         @db.Timestamptz(3)
+  holdRemainingMs Int?
+
+  riskEvaluation RiskEvaluation?
+  calls          Call[]
+
+  @@unique([bankId, idempotencyKey])
+  @@index([customerId, createdAt])
+  @@index([status, holdExpiresAt])
+}
+
+model RiskEvaluation {
+  id             String      @id @default(cuid())
+  transactionId  String      @unique
+  transaction    Transaction @relation(fields: [transactionId], references: [id])
+  level          RiskLevel
+  reasons        Json
+  inputsSnapshot Json
+  engineVersion  String
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+}
+
+model Call {
+  id              String       @id @default(cuid())
+  customerId      String
+  customer        Customer     @relation(fields: [customerId], references: [id])
+  transactionId   String?
+  transaction     Transaction? @relation(fields: [transactionId], references: [id])
+  trustedPersonId String?
+  personType      PersonType
+  flow            CallFlow
+  status          CallStatus   @default(QUEUED)
+  outcome         String?
+  language        Language
+  startedAt       DateTime?    @db.Timestamptz(3)
+  endedAt         DateTime?    @db.Timestamptz(3)
+  createdAt       DateTime     @db.Timestamptz(3)
+
+  turns CallTurn[]
+
+  @@index([customerId, createdAt])
+}
+
+/// One spoken line (SYSTEM) or one heard/typed/keyed input (PERSON). Transcripts only: raw audio is not stored by default.
+model CallTurn {
+  id           String         @id @default(cuid())
+  callId       String
+  call         Call           @relation(fields: [callId], references: [id])
+  index        Int
+  speaker      Speaker
+  /// Line key for SYSTEM turns (e.g. SAFETY, DECISION_ASK) or NOTE for fallback notes.
+  key          String?
+  stepKey      String?
+  text         String
+  language     String
+  method       String?
+  intent       String?
+  noSpeechProb Float?
+  avgLogprob   Float?
+  durationSec  Float?
+  quality      SpeechQuality?
+  fallbackNote String?
+  createdAt    DateTime       @db.Timestamptz(3)
+
+  @@unique([callId, index])
+}
+
+model Alert {
+  id              String        @id @default(cuid())
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  trustedPersonId String
+  trustedPerson   TrustedPerson @relation(fields: [trustedPersonId], references: [id])
+  type            AlertType
+  payload         Json
+  createdAt       DateTime      @db.Timestamptz(3)
+  readAt          DateTime?     @db.Timestamptz(3)
+}
+
+model ConsentRecord {
+  id          String             @id @default(cuid())
+  subjectType ConsentSubjectType
+  subjectId   String
+  purpose     String
+  accepted    Boolean
+  method      DecisionMethod
+  evidenceRef String?
+  createdAt   DateTime           @db.Timestamptz(3)
+
+  @@index([subjectType, subjectId])
+}
+
+/// An APPROVE / REJECT given by a trusted person for a non-payment purpose (e.g. turning the stop switch off).
+model TrustedPersonApproval {
+  id              String           @id @default(cuid())
+  customerId      String
+  customer        Customer         @relation(fields: [customerId], references: [id])
+  trustedPersonId String
+  trustedPerson   TrustedPerson    @relation(fields: [trustedPersonId], references: [id])
+  purpose         ApprovalPurpose
+  decision        ApprovalDecision
+  method          DecisionMethod
+  actorRef        String
+  createdAt       DateTime         @db.Timestamptz(3)
+  usedAt          DateTime?        @db.Timestamptz(3)
+}
+
+/// Append-only. A database trigger rejects UPDATE and DELETE.
+model AuditLog {
+  id         String   @id @default(cuid())
+  bankId     String
+  bank       Bank     @relation(fields: [bankId], references: [id])
+  actor      String
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @db.Timestamptz(3)
+
+  @@index([bankId, entityId])
+}
+
+/// Transactional outbox for bank webhooks.
+model WebhookDelivery {
+  id          String        @id @default(cuid())
+  bankId      String
+  bank        Bank          @relation(fields: [bankId], references: [id])
+  event       String
+  payload     Json
+  status      WebhookStatus @default(PENDING)
+  attempts    Int           @default(0)
+  lastError   String?
+  createdAt   DateTime      @db.Timestamptz(3)
+  deliveredAt DateTime?     @db.Timestamptz(3)
+
+  @@index([status])
+}
+
+model IdempotencyRecord {
+  id             String           @id @default(cuid())
+  bankId         String
+  bank           Bank             @relation(fields: [bankId], references: [id])
+  key            String
+  requestHash    String
+  state          IdempotencyState @default(IN_PROGRESS)
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([bankId, key])
+}
+
+/// Bank officer who can use the dashboard. The sign-in secret lives in the environment (OFFICER_PASSPHRASE), never in the database.
+model Officer {
+  id        String   @id @default(cuid())
+  bankId    String
+  bank      Bank     @relation(fields: [bankId], references: [id])
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}

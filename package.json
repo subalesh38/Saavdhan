@@ -1,0 +1,43 @@
+{
+  "name": "saavdhan",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Saavdhan – voice-first scam shield for Indian banks",
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @saavdhan/api dev",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json && tsc -p scripts/tsconfig.json",
+    "db:migrate": "pnpm --filter @saavdhan/api db:migrate",
+    "db:seed": "pnpm --filter @saavdhan/api db:seed",
+    "db:test:prepare": "pnpm --filter @saavdhan/api db:test:prepare",
+    "voice:demo": "pnpm --filter @saavdhan/api voice:demo",
+    "e2e": "playwright test",
+    "simulation": "tsx scripts/launch.ts simulation",
+    "voice": "tsx scripts/launch.ts voice"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^3.2.7"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "^7.3.8",
+      "tinypool": "^2.2.0",
+      "effect": "^3.22.5",
+      "deepmerge-ts": "^8.0.2"
+    }
+  }
+}

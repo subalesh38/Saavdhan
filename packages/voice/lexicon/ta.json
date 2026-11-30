@@ -1,0 +1,19 @@
+{
+  "_comment": "Generated; requires native-speaker review before production.",
+  "language": "ta",
+  "intents": {
+    "YES": ["ஆமா", "ஆமாம்", "சரி", "சரிங்க", "ஆமாங்க", "aama", "aamaa", "aamam", "aamaanga", "sari", "seri", "saringa"],
+    "NO": ["இல்லை", "இல்ல", "இல்லைங்க", "illa", "illai", "illainga"],
+    "NEGATION": ["இல்லை", "இல்ல", "வேண்டாம்", "மாட்டேன்", "illa", "illai", "venaam", "vendaam", "vendam", "maatten"],
+    "APPROVE": ["அனுப்புங்க", "அனுப்புங்கள்", "அனுப்பு", "ஒப்புக்கொள்கிறேன்", "anuppunga", "anuppungal", "anuppu", "oppukkolgiren", "approve pannunga"],
+    "REJECT": ["வேண்டாம்", "அனுப்ப வேண்டாம்", "நிறுத்துங்க", "ரத்து செய்", "venaam", "vendaam", "vendam", "anuppa venaam", "niruthunga", "rathu sei"],
+    "TALK": ["பேசணும்", "பேச வையுங்க", "அவங்க கிட்ட பேசணும்", "pesanum", "pesa vainga", "avanga kitta pesanum", "pesa vaiyunga"],
+    "STOP_ALL": ["நிறுத்து", "எல்லாம் நிறுத்து", "எல்லாத்தையும் நிறுத்துங்க", "niruthu", "ellam niruthu", "ellathaiyum niruthunga"],
+    "REPEAT": ["மறுபடியும்", "திரும்ப சொல்லுங்க", "marubadiyum", "thirumba sollunga"]
+  },
+  "scamSignals": {
+    "INVESTMENT": ["டிரேடிங்", "ஸ்டாக்", "ஷேர்", "ஐபிஓ", "குரூப்", "வாட்ஸ்அப்", "டெலிகிராம்", "டிப்ஸ்", "லாபம்", "ரிட்டர்ன்", "உத்தரவாதம்", "இரட்டிப்பு", "கிரிப்டோ", "முதலீடு", "ஆப்", "labam", "laabam", "irattippu", "mudhaleedu"],
+    "IMPERSONATION": ["போலீஸ்", "சிபிஐ", "கைது", "கஸ்டம்ஸ்", "பார்சல்", "கேஒய்சி", "ரீஃபண்ட்", "கோர்ட்", "நீதிமன்றம்", "kaidhu", "needhimandram"]
+  },
+  "markers": ["இருக்கு", "என்ன", "சொல்றீங்க", "பண்ணுங்க", "pannunga", "enna", "solreenga", "irukku", "enakku", "romba", "panam"]
+}

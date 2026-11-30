@@ -1,0 +1,21 @@
+{
+  "name": "@saavdhan/voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice layer: speech-to-text, intent lexicon (5 languages), spoken lines, dialog engine and call flows.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@saavdhan/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vitest": "^3.2.7"
+  }
+}

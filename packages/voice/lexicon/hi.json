@@ -1,0 +1,19 @@
+{
+  "_comment": "Generated; requires native-speaker review before production.",
+  "language": "hi",
+  "intents": {
+    "YES": ["हाँ", "हां", "जी हाँ", "हाँ जी", "ठीक है", "सही है", "haan", "han", "haa", "haanji", "haan ji", "ji haan", "theek hai", "thik hai", "sahi hai"],
+    "NO": ["नहीं", "ना", "नही", "जी नहीं", "nahi", "nahin", "nahee", "na", "nai", "ji nahi"],
+    "NEGATION": ["नहीं", "नही", "मत", "ना", "nahi", "nahin", "mat", "na", "nai"],
+    "APPROVE": ["मंजूर", "मंजूर है", "भेजो", "भेज दो", "भेज दीजिए", "manjoor", "manzoor", "manjur", "manjoor hai", "bhejo", "bhej do", "bhej dijiye"],
+    "REJECT": ["रोको", "रोक दो", "रोकिए", "मत भेजो", "मत करो", "रद्द करो", "roko", "rok do", "rokiye", "rok dijiye", "mat bhejo", "mat karo", "radd karo", "cancel karo"],
+    "TALK": ["बात कराओ", "बात करवाओ", "बात करनी है", "बात करा दो", "baat karao", "baat karwao", "baat karni hai", "baat kara do", "bat karao"],
+    "STOP_ALL": ["बंद करो", "सब बंद करो", "सारे पेमेंट बंद करो", "band karo", "sab band karo", "saare payment band karo"],
+    "REPEAT": ["फिर से", "दोबारा", "एक बार और", "phir se", "fir se", "dobara", "ek baar aur"]
+  },
+  "scamSignals": {
+    "INVESTMENT": ["ट्रेडिंग", "स्टॉक", "शेयर", "आईपीओ", "ग्रुप", "व्हाट्सएप", "टेलीग्राम", "टिप्स", "मुनाफा", "फायदा", "रिटर्न", "गारंटी", "डबल", "दोगुना", "क्रिप्टो", "निवेश", "ऐप", "munafa", "fayda", "doguna", "nivesh", "paisa double"],
+    "IMPERSONATION": ["पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "कस्टम", "पार्सल", "केवाईसी", "रिफंड", "कोर्ट", "अदालत", "giraftar", "giraftaari", "adalat"]
+  },
+  "markers": ["है", "हैं", "को", "में", "क्या", "कराओ", "करो", "इसको", "hai", "hain", "ko", "mein", "kya", "karo", "karao", "isko", "kuch", "mera", "meri"]
+}

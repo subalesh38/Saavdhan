@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #1e3a8a;
+  --color-brand-light: #3b5bbd;
+  --color-low: #16a34a;
+  --color-medium: #d97706;
+  --color-high: #dc2626;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html,
+body {
+  font-size: 16px;
+  @apply bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+@keyframes ring-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(8deg); }
+}
+.ringing {
+  animation: ring-shake 0.9s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.55); }
+  100% { box-shadow: 0 0 0 22px rgb(220 38 38 / 0); }
+}
+.recording {
+  animation: pulse-ring 1s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing, .recording { animation: none; }
+}

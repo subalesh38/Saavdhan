@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: saavdhan
+          POSTGRES_PASSWORD: saavdhan
+          POSTGRES_DB: saavdhan
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U saavdhan -d saavdhan"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Create test databases
+        run: |
+          PGPASSWORD=saavdhan psql -h localhost -U saavdhan -d saavdhan -c "CREATE DATABASE saavdhan_test"
+          PGPASSWORD=saavdhan psql -h localhost -U saavdhan -d saavdhan -c "CREATE DATABASE saavdhan_e2e"
+      - name: Environment (random key per run; no secrets in the repo)
+        run: |
+          cp .env.example .env
+          KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")
+          sed -i "s|REPLACE_WITH_32_BYTE_BASE64_KEY|$KEY|" .env
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm db:migrate
+      - name: Unit and API tests
+        run: pnpm test
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E tests
+        run: pnpm e2e
+      - name: Dependency audit (high/critical)
+        run: pnpm audit --audit-level high
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e-report
+            test-results
